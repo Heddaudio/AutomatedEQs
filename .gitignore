@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Cursor / VS Code
+.cursor/
+.vscode/
+
+# Logs
+*.log
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Data / outputs (falls nicht versionieren)
+*.npy
+*.png
+*.jpg
+*.csv
+*.zip

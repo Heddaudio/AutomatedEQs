@@ -12,6 +12,7 @@ import globals_shared
 import automatisierte_filter_onefile_V4  # this runs nothing yet
 import matplotlib.cm as cm
 from scipy.signal import resample
+import optimizer_shared as opt_shared
 
 automatisierte_filter_onefile_V4.setup_shared_variables()
 
@@ -474,6 +475,17 @@ fs_new = 192000  # Target sample rate
 
 fs_old = 48000
 
+# [0] ───── Database Configuration ─────
+# Note: This script optimizes tweeter (internal measurements, not supplier measurements)
+# Driver types 001-004 are for supplier-measured drivers:
+#   - Driver 001: Mid-range (3-way speaker) - saves gain only (like woofers)
+#   - Driver 002: Woofer Type05 (5 inch) - saves gain only
+#   - Driver 003: Woofer Type07 (7 inch) - saves gain only
+#   - Driver 004: Woofer Type20 (3-way) - saves gain only
+# Tweeter is measured internally and has its own sheet (Driver_Tweeter) with filters + gains
+database_path = None  # Set to path like "filter_settings_database.xlsx" to enable saving
+driver_type = 'Tweeter'  # Will save to Driver_Tweeter sheet with filters and gains
+
 # [1] ───── Initialization ─────
 fs = 192000                          # Sampling frequency (Hz)
 p0 = 2e-5                           # Reference pressure (Pa)
@@ -526,7 +538,7 @@ plt.xlim(1000, 20000)
 plt.ylim(40,90)
 plt.grid(True)
 plt.tight_layout()
-plt.show()
+plt.show(block=False)
 
 
 
@@ -587,7 +599,7 @@ plt.xlim(2000, 20000)
 plt.ylim(73,80)
 plt.grid(True)
 plt.tight_layout()
-plt.show()
+plt.show(block=False)
 
 
 
@@ -667,7 +679,7 @@ plt.xlim(1000, 20000)
 plt.ylim(60,100)
 plt.grid(True)
 plt.tight_layout()
-plt.show()
+plt.show(block=False)
 
 
 amp_before = smooth_spectrum_db(firstAmp, f_192k, 1/3)
@@ -691,7 +703,7 @@ plt.ylim(50,90)
 plt.legend()
 plt.grid(True)
 plt.tight_layout()
-plt.show()
+plt.show(block=False)
 
 
 
@@ -707,7 +719,7 @@ plt.ylim(75,80)
 plt.legend()
 plt.grid(True)
 plt.tight_layout()
-plt.show()
+plt.show(block=False)
 
 
 plt.figure(figsize=(10,5))
@@ -721,7 +733,7 @@ plt.ylim(60,90)
 plt.legend()
 plt.grid(True)
 plt.tight_layout()
-plt.show()
+plt.show(block=False)
 
 
 
@@ -742,7 +754,7 @@ plt.ylim(-500,500)
 plt.legend()
 plt.grid(True)
 plt.tight_layout()
-plt.show()
+plt.show(block=False)
 
 
 colors = ['r', 'g', 'b']
@@ -757,6 +769,9 @@ all_iterations_per_measurement = []
 
 for idx in range(N_to_use):
     print(f"\n=== Processing Impulse #{idx+4} of {N_to_use+3} ===")
+    
+    # Extract sample number (assuming measurement number is idx+4, or adjust as needed)
+    sample_number = idx + 4  # Adjust this if your sample numbering is different
 
     # 1. Select current impulse and simulated SPL
     currentImpulse = ImpulseResponse_192k[idx]
@@ -837,6 +852,29 @@ for idx in range(N_to_use):
     'iterations': optimizedResults.copy()
     })
     
+    # 7. Save to database if database_path is provided
+    # Note: Tweeter is measured internally and has its own sheet (Driver_Tweeter)
+    if database_path is not None:
+        try:
+            # Convert filter params to dict format
+            filters = []
+            for result in optimizedResults:
+                Q, fc, G = result['params']
+                filters.append({'Q': Q, 'fc': fc, 'G': G})
+            
+            # Save to Tweeter sheet (driver_type='Tweeter' or None will use 'Tweeter')
+            tweeter_driver_type = driver_type if driver_type is not None else 'Tweeter'
+            
+            opt_shared.save_filter_settings_to_database(
+                database_path=database_path,
+                driver_type=tweeter_driver_type,  # Will create/use Driver_Tweeter sheet
+                sample_number=sample_number,
+                gain=(firstGain, finalGain),  # Two gain values
+                filters=filters,  # Up to 3 filters
+                notes=f"Optimized from impulse measurement #{idx+4} (Tweeter - internal measurement)"
+            )
+        except Exception as e:
+            print(f"⚠️  Warning: Failed to save to database: {e}")
 
     
     print(f"✅ Done with measurement #{idx+4} | Final Gain: {finalGain:.2f} dB")
@@ -859,7 +897,7 @@ plt.grid(True, which='both', linestyle=':', linewidth=0.5)
 plt.title(f"Final Results for First {N_to_use} Measurements")
 plt.legend()
 plt.tight_layout()
-plt.show()   
+plt.show(block=False)
 
 
 
@@ -897,7 +935,7 @@ plt.grid(True, which='both', linestyle=':', linewidth=0.5)
 plt.title(f"Final Results for First {N_to_use} Measurements")
 plt.legend()
 plt.tight_layout()
-plt.show()
+plt.show(block=False)
 
 
 for idx in range(6):  # First 3 measurements
@@ -932,7 +970,7 @@ for idx in range(6):  # First 3 measurements
     plt.grid(True, which='both', linestyle=':', linewidth=0.5)
     plt.legend(fontsize=8, loc='best')
     plt.tight_layout()
-    plt.show()
+    plt.show(block=False)
 
 
 
@@ -1000,7 +1038,7 @@ for i in range(AmplitudeFernfeldFiltered.shape[0]):
     plt.grid(True, which='both', linestyle=':', linewidth=1)
     plt.legend(fontsize=8, loc='best')
     plt.tight_layout()
-    plt.show()
+    plt.show(block=False)
 
 
 
@@ -1020,7 +1058,7 @@ plt.xlim(3000, 20000)
 plt.ylim(-2, 2)
 plt.legend()
 plt.tight_layout()
-plt.show()
+plt.show(block=False)
 
 
 
@@ -1037,7 +1075,7 @@ plt.xlim(1000, 20000)
 plt.ylim(65, 85)
 plt.legend()
 plt.tight_layout()
-plt.show()
+plt.show(block=False)
 
 
 plt.figure(figsize=(12, 6))
@@ -1053,7 +1091,7 @@ plt.xlim(3000, 20000)
 plt.ylim(-2, 2)
 plt.legend()
 plt.tight_layout()
-plt.show()
+plt.show(block=False)
 
 
 
@@ -1070,7 +1108,7 @@ plt.xlim(3000, 20000)
 plt.ylim(-2, 2)
 plt.legend()
 plt.tight_layout()
-plt.show()
+plt.show(block=False)
 
 
 
@@ -1104,7 +1142,7 @@ plt.show()
 # plt.ylim(65,90)
 # plt.grid(True)
 # plt.tight_layout()
-# plt.show()
+# plt.show(block=False)
 
 
 # optimizedResults = []
@@ -1408,7 +1446,7 @@ plt.xlim(20, 20000)
 plt.ylim(0,10)
 plt.title(f'Peaking EQ: Q={Q}, fc={fc}Hz, G={G}dB, fs={fs}Hz')
 plt.grid()
-plt.show()
+plt.show(block=False)
 
 # fs = 192000
 # fc = 10000    # 10 kHz center
@@ -1418,4 +1456,7 @@ plt.show()
 # b, a = butterworth_bell_biquad(fc, Q, GdB, fs)
 # print("b coefficients:", b)
 # print("a coefficients:", a)
+
+
+plt.show()
 

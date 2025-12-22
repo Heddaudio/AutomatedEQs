@@ -549,7 +549,8 @@ def deconvolve_time_domain(x, y, h_length=None):
 
 
 # ==== Main Script Logic ====
-
+# Note: Plotting code has been commented out to prevent plots from appearing when imported
+# Data processing still runs to support setup_shared_variables() function
 
 fs_new = 192000  # Target sample rate
 
@@ -639,20 +640,21 @@ freqs_192k = np.fft.rfftfreq(n_fft_new, 1/fs_new)
 
 
 
-plt.figure(figsize=(12, 6))
-plt.plot(time_messbox_long_values, messbox_long_aligned, label='Messbox Long Aligned')
-plt.plot(time_fernfeld_long_values, fernfeld_long_aligned, label='Fernfeld Long Aligned', alpha=0.7)
-plt.plot(time_fernfeldFiltered_long_values, fernfeldFiltered_long_aligned[0,:], label='FernfeldFiltered', alpha=0.7)
-plt.plot(time_target_values, target_aligned, label='target Aligned', alpha=0.7)
-plt.plot(time_target_values, messbox_long_aligned2, label='messbox2 Aligned', alpha=0.7)
-plt.title('Long Impulse Responses: Messbox vs Fernfeld (Aligned)')
-plt.xlabel('Time (ms)')
-plt.ylabel('Amplitude (V/V)')
-plt.legend()
-plt.xlim(3, 10)  
-plt.grid(True)
-plt.tight_layout()
-plt.show()
+# Plotting disabled - not needed when imported as module
+# plt.figure(figsize=(12, 6))
+# plt.plot(time_messbox_long_values, messbox_long_aligned, label='Messbox Long Aligned')
+# plt.plot(time_fernfeld_long_values, fernfeld_long_aligned, label='Fernfeld Long Aligned', alpha=0.7)
+# plt.plot(time_fernfeldFiltered_long_values, fernfeldFiltered_long_aligned[0,:], label='FernfeldFiltered', alpha=0.7)
+# plt.plot(time_target_values, target_aligned, label='target Aligned', alpha=0.7)
+# plt.plot(time_target_values, messbox_long_aligned2, label='messbox2 Aligned', alpha=0.7)
+# plt.title('Long Impulse Responses: Messbox vs Fernfeld (Aligned)')
+# plt.xlabel('Time (ms)')
+# plt.ylabel('Amplitude (V/V)')
+# plt.legend()
+# plt.xlim(3, 10)  
+# plt.grid(True)
+# plt.tight_layout()
+# plt.show(block=False)
 
 
 
@@ -668,20 +670,20 @@ for i in range(Messbox_17Messungen_long.shape[0]):
 # Now impulses_17_aligned contains all 17 peak-aligned impulses to Messbox
 
 # Optional: plot the first few aligned impulses to verify
-import matplotlib.pyplot as plt
+# Plotting disabled - not needed when imported as module
+# import matplotlib.pyplot as plt
 time_axis_17 = np.arange(impulse_17_aligned_long.shape[1]) / fs * 1000  # ms
 
-
-plt.figure(figsize=(12, 6))
-plt.plot(time_axis_17, impulse_17_aligned_long[0], label='17Messungen #1')
-plt.plot(time_axis_17, impulse_17_aligned_long[1], label='17Messungen #2')
-plt.plot(time_axis_17, impulse_17_aligned_long[2], label='17Messungen #3', linestyle='--', linewidth=2)
-plt.title('First 2 Peak-Aligned 17Messungen Impulses vs Messbox')
-plt.xlabel('Time (ms)')
-plt.ylabel('Amplitude (V/V)')
-plt.legend()
-plt.grid(True)
-plt.show()
+# plt.figure(figsize=(12, 6))
+# plt.plot(time_axis_17, impulse_17_aligned_long[0], label='17Messungen #1')
+# plt.plot(time_axis_17, impulse_17_aligned_long[1], label='17Messungen #2')
+# plt.plot(time_axis_17, impulse_17_aligned_long[2], label='17Messungen #3', linestyle='--', linewidth=2)
+# plt.title('First 2 Peak-Aligned 17Messungen Impulses vs Messbox')
+# plt.xlabel('Time (ms)')
+# plt.ylabel('Amplitude (V/V)')
+# plt.legend()
+# plt.grid(True)
+# plt.show(block=False)
 
 
 
@@ -721,33 +723,34 @@ real_target = np.abs(fft_target)
 mag_target = 20 * np.log10(real_target / p0 + 1e-20)
 
 
-# Plot magnitude spectra
-plt.figure(figsize=(12, 6))
-plt.semilogx(freqs, mag_messbox, label='Messbox Long Aligned')
-plt.semilogx(freqs, mag_fernfeld, label='Fernfeld Long Aligned Cropped', alpha=0.7)
-plt.semilogx(freqs, mag_target, label='mag Target', alpha=0.7)
-plt.title('Magnitude Spectrum of Long Impulse Responses')
-plt.xlabel('Frequency (Hz)')
-plt.ylabel('Magnitude (dB SPL)')
-plt.xlim(20, 20000)
-plt.grid(True, which='both', linestyle=':')
-plt.legend()
-plt.tight_layout()
-plt.show()
+# Plotting disabled - not needed when imported as module
+# # Plot magnitude spectra
+# plt.figure(figsize=(12, 6))
+# plt.semilogx(freqs, mag_messbox, label='Messbox Long Aligned')
+# plt.semilogx(freqs, mag_fernfeld, label='Fernfeld Long Aligned Cropped', alpha=0.7)
+# plt.semilogx(freqs, mag_target, label='mag Target', alpha=0.7)
+# plt.title('Magnitude Spectrum of Long Impulse Responses')
+# plt.xlabel('Frequency (Hz)')
+# plt.ylabel('Magnitude (dB SPL)')
+# plt.xlim(20, 20000)
+# plt.grid(True, which='both', linestyle=':')
+# plt.legend()
+# plt.tight_layout()
+# plt.show(block=False)
 
-# Plot magnitude spectra
-plt.figure(figsize=(12, 6))
-plt.semilogx(freqs, real_messbox, label='Messbox Sound Pressure')
-plt.semilogx(freqs, real_fernfeld, label='Fernfeld Sound Pressure', alpha=0.7)
-plt.semilogx(freqs, real_target, label='target', alpha=0.7)
-plt.title('Sound Pressure Spectrum of Long Impulse Responses')
-plt.xlabel('Frequency (Hz)')
-plt.ylabel('Magnitude (dB SPL)')
-plt.xlim(20, 20000)
-plt.grid(True, which='both', linestyle=':')
-plt.legend()
-plt.tight_layout()
-plt.show()
+# # Plot magnitude spectra
+# plt.figure(figsize=(12, 6))
+# plt.semilogx(freqs, real_messbox, label='Messbox Sound Pressure')
+# plt.semilogx(freqs, real_fernfeld, label='Fernfeld Sound Pressure', alpha=0.7)
+# plt.semilogx(freqs, real_target, label='target', alpha=0.7)
+# plt.title('Sound Pressure Spectrum of Long Impulse Responses')
+# plt.xlabel('Frequency (Hz)')
+# plt.ylabel('Magnitude (dB SPL)')
+# plt.xlim(20, 20000)
+# plt.grid(True, which='both', linestyle=':')
+# plt.legend()
+# plt.tight_layout()
+# plt.show(block=False)
 
 valid = freqs <= 24000
 
@@ -785,52 +788,53 @@ Transfer_192k = calculateTransferFunction(real_fernfeld_192k,real_messbox_192k)
 
 
 
-# Plot magnitude spectra
-plt.figure(figsize=(12, 6))
-plt.semilogx(freqs_192k, fernfeld_192k, label='Fernfeld')
-plt.semilogx(freqs_192k, target_192k, label='target')
-plt.title('Magnitude Spectrum of Long Impulse Responses')
-plt.xlabel('Frequency (Hz)')
-plt.ylabel('Magnitude (dB SPL)')
-plt.xlim(20, 20000)
-plt.ylim(40,100)
-plt.grid(True, which='both', linestyle=':')
-plt.legend()
-plt.tight_layout()
-plt.show()
+# Plotting disabled - not needed when imported as module
+# # Plot magnitude spectra
+# plt.figure(figsize=(12, 6))
+# plt.semilogx(freqs_192k, fernfeld_192k, label='Fernfeld')
+# plt.semilogx(freqs_192k, target_192k, label='target')
+# plt.title('Magnitude Spectrum of Long Impulse Responses')
+# plt.xlabel('Frequency (Hz)')
+# plt.ylabel('Magnitude (dB SPL)')
+# plt.xlim(20, 20000)
+# plt.ylim(40,100)
+# plt.grid(True, which='both', linestyle=':')
+# plt.legend()
+# plt.tight_layout()
+# plt.show(block=False)
 
-
-# Plot magnitude spectra
-plt.figure(figsize=(12, 6))
-plt.semilogx(freqs, Transfer, label='Transfer Funktion')
-plt.semilogx(freqs_192k, Transfer_192k, label='Transfer Funktion_192k')
-plt.title('Magnitude Spectrum of Long Impulse Responses')
-plt.xlabel('Frequency (Hz)')
-plt.ylabel('Magnitude (dB SPL)')
-plt.xlim(20, 40000)
-plt.ylim(0,2)
-plt.grid(True, which='both', linestyle=':')
-plt.legend()
-plt.tight_layout()
-plt.show()
+# # Plot magnitude spectra
+# plt.figure(figsize=(12, 6))
+# plt.semilogx(freqs, Transfer, label='Transfer Funktion')
+# plt.semilogx(freqs_192k, Transfer_192k, label='Transfer Funktion_192k')
+# plt.title('Magnitude Spectrum of Long Impulse Responses')
+# plt.xlabel('Frequency (Hz)')
+# plt.ylabel('Magnitude (dB SPL)')
+# plt.xlim(20, 40000)
+# plt.ylim(0,2)
+# plt.grid(True, which='both', linestyle=':')
+# plt.legend()
+# plt.tight_layout()
+# plt.show(block=False)
 
 
 Messbox_transfered = real_messbox * Transfer
 
 Amp = 20 * np.log10(np.abs(Messbox_transfered) / p0 + 1e-20)
 
-plt.figure(figsize=(12, 6))
-plt.semilogx(freqs, Amp, label='Reconstructed')
-plt.semilogx(freqs, mag_fernfeld, label='Fernfeld' )
-plt.title('Magnitude Spectrum of Long Impulse Responses')
-plt.xlabel('Frequency (Hz)')
-plt.ylabel('Magnitude (dB SPL)')
-plt.xlim(100, 20000)
-plt.ylim(0,90)
-plt.grid(True, which='both', linestyle=':')
-plt.legend()
-plt.tight_layout()
-plt.show()
+# Plotting disabled - not needed when imported as module
+# plt.figure(figsize=(12, 6))
+# plt.semilogx(freqs, Amp, label='Reconstructed')
+# plt.semilogx(freqs, mag_fernfeld, label='Fernfeld' )
+# plt.title('Magnitude Spectrum of Long Impulse Responses')
+# plt.xlabel('Frequency (Hz)')
+# plt.ylabel('Magnitude (dB SPL)')
+# plt.xlim(100, 20000)
+# plt.ylim(0,90)
+# plt.grid(True, which='both', linestyle=':')
+# plt.legend()
+# plt.tight_layout()
+# plt.show(block=False)
 
 
 
@@ -864,19 +868,20 @@ for i in range(num_measurements):
     # Convert to SPL (dB), avoid log(0) by small offset
     spectra_spl[i, :] = 20 * np.log10(pressure_magnitude / p0 + 1e-20)
 
-# Plot SPL spectra
-plt.figure(figsize=(12, 6))
-for i in range(num_measurements):
-    plt.semilogx(freqs, spectra_spl[i], label=f'Measurement #{i+1}', linewidth=1)
-
-plt.title('Magnitude Spectra of 17 Peak-Aligned Long Measurements (SPL)')
-plt.xlabel('Frequency (Hz)')
-plt.ylabel('Magnitude (dB SPL)')
-plt.xlim(20, 20000)
-plt.grid(True, which='both', linestyle=':')
-plt.legend(loc='upper right', fontsize='small', ncol=2)
-plt.tight_layout()
-plt.show()
+# Plotting disabled - not needed when imported as module
+# # Plot SPL spectra
+# plt.figure(figsize=(12, 6))
+# for i in range(num_measurements):
+#     plt.semilogx(freqs, spectra_spl[i], label=f'Measurement #{i+1}', linewidth=1)
+# 
+# plt.title('Magnitude Spectra of 17 Peak-Aligned Long Measurements (SPL)')
+# plt.xlabel('Frequency (Hz)')
+# plt.ylabel('Magnitude (dB SPL)')
+# plt.xlim(20, 20000)
+# plt.grid(True, which='both', linestyle=':')
+# plt.legend(loc='upper right', fontsize='small', ncol=2)
+# plt.tight_layout()
+# plt.show(block=False)
 
 
 
@@ -897,19 +902,20 @@ for i in range(num_measurements):
 spectra_spl_transferred = 20 * np.log10(spectra_pressure_transferred / p0 + 1e-20)
 
 
-plt.figure(figsize=(12, 6))
-plt.semilogx(freqs, spectra_spl_transferred[0], label='measurement1')
-plt.semilogx(freqs, spectra_spl_transferred[1], label='measurement2')
-plt.semilogx(freqs, spectra_spl_transferred[2], label='measurement3')
-plt.semilogx(freqs, spectra_spl_transferred[3], label='measurement4')
-plt.title('Magnitude Spectrum of Long Impulse Responses')
-plt.xlabel('Frequency (Hz)')
-plt.ylabel('Magnitude (dB SPL)')
-plt.xlim(20, 20000)
-plt.grid(True, which='both', linestyle=':')
-plt.legend()
-plt.tight_layout()
-plt.show()
+# Plotting disabled - not needed when imported as module
+# plt.figure(figsize=(12, 6))
+# plt.semilogx(freqs, spectra_spl_transferred[0], label='measurement1')
+# plt.semilogx(freqs, spectra_spl_transferred[1], label='measurement2')
+# plt.semilogx(freqs, spectra_spl_transferred[2], label='measurement3')
+# plt.semilogx(freqs, spectra_spl_transferred[3], label='measurement4')
+# plt.title('Magnitude Spectrum of Long Impulse Responses')
+# plt.xlabel('Frequency (Hz)')
+# plt.ylabel('Magnitude (dB SPL)')
+# plt.xlim(20, 20000)
+# plt.grid(True, which='both', linestyle=':')
+# plt.legend()
+# plt.tight_layout()
+# plt.show(block=False)
 
 
 
@@ -990,37 +996,37 @@ for i in range(n_measurements):
 
 
 
-plt.figure(figsize=(12, 6))
-plt.semilogx(freqs, smooth_mag_target, label=f'smooth Target', color='black', linestyle='--')
-plt.semilogx(freqs, smooth_mag_fernfeldFiltered_list[0], label=f'FernfeldFiltered Sample04')
-plt.semilogx(freqs, smooth_mag_fernfeldFiltered_list[1], label=f'FernfeldFiltered Sample05')
-plt.semilogx(freqs, smooth_mag_fernfeldFiltered_list[2], label=f'FernfeldFiltered Sample06')
-plt.axhline(0, color='k', linestyle='--', linewidth=1)
-plt.xlabel('Frequency (Hz)')
-plt.ylabel('Difference (dB)')
-plt.title('Difference Between Fernfeld.Filtered and Target (Magnitude Spectrum)')
-plt.grid(True, which='both', linestyle=':')
-plt.xlim(3000, 20000)
-plt.ylim(70, 80)
-plt.legend()
-plt.tight_layout()
-plt.show()
+# Plotting disabled - not needed when imported as module
+# plt.figure(figsize=(12, 6))
+# plt.semilogx(freqs, smooth_mag_target, label=f'smooth Target', color='black', linestyle='--')
+# plt.semilogx(freqs, smooth_mag_fernfeldFiltered_list[0], label=f'FernfeldFiltered Sample04')
+# plt.semilogx(freqs, smooth_mag_fernfeldFiltered_list[1], label=f'FernfeldFiltered Sample05')
+# plt.semilogx(freqs, smooth_mag_fernfeldFiltered_list[2], label=f'FernfeldFiltered Sample06')
+# plt.axhline(0, color='k', linestyle='--', linewidth=1)
+# plt.xlabel('Frequency (Hz)')
+# plt.ylabel('Difference (dB)')
+# plt.title('Difference Between Fernfeld.Filtered and Target (Magnitude Spectrum)')
+# plt.grid(True, which='both', linestyle=':')
+# plt.xlim(3000, 20000)
+# plt.ylim(70, 80)
+# plt.legend()
+# plt.tight_layout()
+# plt.show(block=False)
 
-
-plt.figure(figsize=(12, 6))
-for i in range(3):    
-    plt.semilogx(freqs, diffMeasured_all[i], label=f'Differenz gemessen {i+1}')
-    #plt.semilogx(f_192k, diffCalculated_all[i], label=f'Different Berechnet{i+1}')
-plt.axhline(0, color='k', linestyle='--', linewidth=1)
-plt.xlabel('Frequency (Hz)')
-plt.ylabel('Difference (dB)')
-plt.title('Difference Between Fernfeld.Filtered and Target (Magnitude Spectrum)')
-plt.grid(True, which='both', linestyle=':')
-plt.xlim(3000, 20000)
-plt.ylim(-1, 1)
-plt.legend()
-plt.tight_layout()
-plt.show()
+# plt.figure(figsize=(12, 6))
+# for i in range(3):    
+#     plt.semilogx(freqs, diffMeasured_all[i], label=f'Differenz gemessen {i+1}')
+#     #plt.semilogx(f_192k, diffCalculated_all[i], label=f'Different Berechnet{i+1}')
+# plt.axhline(0, color='k', linestyle='--', linewidth=1)
+# plt.xlabel('Frequency (Hz)')
+# plt.ylabel('Difference (dB)')
+# plt.title('Difference Between Fernfeld.Filtered and Target (Magnitude Spectrum)')
+# plt.grid(True, which='both', linestyle=':')
+# plt.xlim(3000, 20000)
+# plt.ylim(-1, 1)
+# plt.legend()
+# plt.tight_layout()
+# plt.show(block=False)
 
 
 
@@ -1041,3 +1047,6 @@ def setup_shared_variables():
     globals_shared.target_192k = target_192k
     globals_shared.simulated_spl_all = spectra_spl_transferred
     globals_shared.impulseResponse = impulse_17_aligned_long
+    
+    # Plotting disabled - not needed when imported as module
+    # plt.show()

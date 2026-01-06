@@ -865,10 +865,21 @@ for idx in range(N_to_use):
             # Save to Tweeter sheet (driver_type='Tweeter' or None will use 'Tweeter')
             tweeter_driver_type = driver_type if driver_type is not None else 'Tweeter'
             
+            # Convert numeric SN to unique format if not already in unique format
+            if isinstance(sample_number, (int, float)) or (isinstance(sample_number, str) and sample_number.isdigit()):
+                # Numeric SN - convert to unique format
+                unique_sn = opt_shared.build_unique_sn(tweeter_driver_type, str(int(float(sample_number))))
+            elif isinstance(sample_number, str) and "_" in sample_number:
+                # Already in unique format
+                unique_sn = sample_number
+            else:
+                # Fallback: try to convert
+                unique_sn = opt_shared.build_unique_sn(tweeter_driver_type, str(sample_number))
+            
             opt_shared.save_filter_settings_to_database(
                 database_path=database_path,
                 driver_type=tweeter_driver_type,  # Will create/use Driver_Tweeter sheet
-                sample_number=sample_number,
+                sample_number=unique_sn,
                 gain=(firstGain, finalGain),  # Two gain values
                 filters=filters,  # Up to 3 filters
                 notes=f"Optimized from impulse measurement #{idx+4} (Tweeter - internal measurement)"

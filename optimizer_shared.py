@@ -630,6 +630,58 @@ def read_supplier_excel_spl_multiple_samples(filepath, sample_numbers=None, shee
 
 
 # ============================================================================
+# Unique Serial Number Functions
+# ============================================================================
+
+# Part names per driver type
+PART_NAME_MAP = {
+    "001": "Z-2105-001",
+    "002": "Z-2105-002",
+    "003": "Z-2105-003",
+    "004": "Z-2105-004",
+    "Tweeter": "H-AMT001",
+}
+
+
+def build_unique_sn(driver_type: str, batch_serial, po_number=None) -> str:
+    """
+    Compose unique SN: PartName_PO-Number_BatchSerialNumber.
+    
+    Parameters:
+        driver_type (str): Driver type ('001', '002', '003', '004', or 'Tweeter')
+        batch_serial (str|int): Batch serial number (can be old numeric SN)
+        po_number (str, optional): PO number. If None, uses PO_NUMBER env var or 'PO-UNKNOWN'
+    
+    Returns:
+        str: Unique SN in format PartName_PO-Number_BatchSerialNumber
+    """
+    part_name = PART_NAME_MAP.get(str(driver_type), str(driver_type))
+    if po_number is None:
+        po_number = os.environ.get("PO_NUMBER", "PO-UNKNOWN")
+    return f"{part_name}_{po_number}_{batch_serial}"
+
+
+def extract_batch_serial_from_unique_sn(unique_sn: str) -> str:
+    """
+    Extract batch serial number from unique SN format.
+    If SN is already numeric (old format), returns as-is.
+    
+    Parameters:
+        unique_sn (str): Unique SN or old numeric SN
+    
+    Returns:
+        str: Batch serial number (last component after last underscore)
+    """
+    if "_" in unique_sn:
+        # Unique format: PartName_PO-Number_BatchSerialNumber
+        parts = unique_sn.split("_")
+        if len(parts) >= 3:
+            return parts[-1]  # Last part is batch serial
+    # Old numeric format or already just a number
+    return str(unique_sn)
+
+
+# ============================================================================
 # Database Functions for Filter Settings
 # ============================================================================
 
@@ -720,7 +772,7 @@ def save_filter_settings_to_database(
     sample_number,
     gain,
     filters=None,
-    notes=None
+    notes=None,
 ):
     """
     Save optimized filter settings to Excel database.
@@ -728,7 +780,7 @@ def save_filter_settings_to_database(
     Parameters:
         database_path (str): Path to Excel database file
         driver_type (str): Driver type ('001', '002', '003', '004', or 'Tweeter')
-        sample_number (int): Sample number (SN)
+        sample_number (str|int): Sample number (SN) - accepts unique SN strings
         gain: Gain value(s)
             - For woofer/mid-range (001-004): single float (gain in dB)
             - For tweeter: tuple (gain1, gain2) or list [gain1, gain2]
@@ -741,19 +793,25 @@ def save_filter_settings_to_database(
     Returns:
         bool: True if successful
     """
+    # #region agent log
+    import json; open(r'c:\Users\dmitr\Documents\Projects\.cursor\debug.log', 'a').write(json.dumps({'sessionId':'debug-session','runId':'run1','hypothesisId':'D','location':'optimizer_shared.py:769','message':'save_filter_settings_to_database entry','data':{'gain':float(gain) if isinstance(gain,(int,float)) else str(gain),'gain_type':str(type(gain).__name__),'driver_type':str(driver_type),'sample_number':str(sample_number)},'timestamp':int(__import__('time').time()*1000)})+'\n')
+    # #endregion
     if not OPENPYXL_AVAILABLE:
         raise ImportError("openpyxl is required for database operations. Install with: pip install openpyxl")
     
     # Determine if this driver type uses filters
     has_filters = filters is not None and len(filters) > 0
     
+    # Normalize SN to string so unique SN strings and numeric SNs both work
+    sample_number_str = str(sample_number).strip()
+
     # Load or create sheet
     df = _ensure_database_sheet_exists(database_path, driver_type, has_filters)
     columns = _get_database_columns(has_filters)
     
     # Prepare new row data
     new_row = {col: None for col in columns}
-    new_row['SN'] = sample_number
+    new_row['SN'] = sample_number_str
     new_row['Driver_Type'] = driver_type  # Add driver type for easy identification
     new_row['Date_Optimized'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     if notes:
@@ -774,7 +832,13 @@ def save_filter_settings_to_database(
             new_row['Gain_2'] = None
     else:
         # Woofer/Mid-range: single gain value
+        # #region agent log
+        import json; open(r'c:\Users\dmitr\Documents\Projects\.cursor\debug.log', 'a').write(json.dumps({'sessionId':'debug-session','runId':'run1','hypothesisId':'D','location':'optimizer_shared.py:832','message':'Before setting new_row Gain','data':{'gain':float(gain) if isinstance(gain,(int,float)) else str(gain),'has_filters':bool(has_filters)},'timestamp':int(__import__('time').time()*1000)})+'\n')
+        # #endregion
         new_row['Gain'] = float(gain)
+        # #region agent log
+        import json; open(r'c:\Users\dmitr\Documents\Projects\.cursor\debug.log', 'a').write(json.dumps({'sessionId':'debug-session','runId':'run1','hypothesisId':'D','location':'optimizer_shared.py:832','message':'After setting new_row Gain','data':{'new_row_Gain':float(new_row['Gain'])},'timestamp':int(__import__('time').time()*1000)})+'\n')
+        # #endregion
     
     # Set filter values (up to 3 filters)
     if has_filters and filters:
@@ -789,13 +853,22 @@ def save_filter_settings_to_database(
                 new_row[f'Filter{i}_fc'] = float(filter_dict[1])
                 new_row[f'Filter{i}_G'] = float(filter_dict[2])
     
-    # Check if SN already exists
-    existing_idx = df[df['SN'] == sample_number].index
+    # Check if SN already exists (string compare to allow mixed types)
+    if 'SN' in df.columns:
+        existing_idx = df[df['SN'].astype(str) == sample_number_str].index
+    else:
+        existing_idx = []
     
     if len(existing_idx) > 0:
         # Update existing row
+        # #region agent log
+        import json; open(r'c:\Users\dmitr\Documents\Projects\.cursor\debug.log', 'a').write(json.dumps({'sessionId':'debug-session','runId':'run1','hypothesisId':'E','location':'optimizer_shared.py:853','message':'Updating existing row','data':{'existing_Gain_before':float(df.at[existing_idx[0],'Gain']) if 'Gain' in df.columns and pd.notna(df.at[existing_idx[0],'Gain']) else None,'new_row_Gain':float(new_row['Gain'])},'timestamp':int(__import__('time').time()*1000)})+'\n')
+        # #endregion
         for col, val in new_row.items():
             df.at[existing_idx[0], col] = val
+        # #region agent log
+        import json; open(r'c:\Users\dmitr\Documents\Projects\.cursor\debug.log', 'a').write(json.dumps({'sessionId':'debug-session','runId':'run1','hypothesisId':'E','location':'optimizer_shared.py:857','message':'After updating existing row','data':{'existing_Gain_after':float(df.at[existing_idx[0],'Gain']) if 'Gain' in df.columns and pd.notna(df.at[existing_idx[0],'Gain']) else None},'timestamp':int(__import__('time').time()*1000)})+'\n')
+        # #endregion
         print(f"✅ Updated settings for SN {sample_number} (Driver {driver_type})")
     else:
         # Add new row
@@ -809,10 +882,16 @@ def save_filter_settings_to_database(
             df = new_df.copy()
         else:
             # Align dtypes before concatenation
+            # #region agent log
+            import json; open(r'c:\Users\dmitr\Documents\Projects\.cursor\debug.log', 'a').write(json.dumps({'sessionId':'debug-session','runId':'run1','hypothesisId':'E','location':'optimizer_shared.py:869','message':'Before dtype alignment and concat','data':{'new_df_Gain':float(new_df['Gain'].iloc[0]) if 'Gain' in new_df.columns and len(new_df)>0 and pd.notna(new_df['Gain'].iloc[0]) else None,'df_Gain_dtype':str(df['Gain'].dtype) if 'Gain' in df.columns else None},'timestamp':int(__import__('time').time()*1000)})+'\n')
+            # #endregion
             for col in columns:
                 if col in df.columns and col in new_df.columns:
                     new_df[col] = new_df[col].astype(df[col].dtype, errors='ignore')
             df = pd.concat([df, new_df], ignore_index=True)
+            # #region agent log
+            import json; open(r'c:\Users\dmitr\Documents\Projects\.cursor\debug.log', 'a').write(json.dumps({'sessionId':'debug-session','runId':'run1','hypothesisId':'E','location':'optimizer_shared.py:873','message':'After concat','data':{'last_row_Gain':float(df['Gain'].iloc[-1]) if 'Gain' in df.columns and len(df)>0 and pd.notna(df['Gain'].iloc[-1]) else None},'timestamp':int(__import__('time').time()*1000)})+'\n')
+            # #endregion
         print(f"✅ Saved settings for SN {sample_number} (Driver {driver_type})")
     
     # Ensure Driver_Type is string with leading zeros preserved (e.g., '001' not '1')
@@ -825,6 +904,9 @@ def save_filter_settings_to_database(
     
     # Save to Excel
     # Use ExcelWriter to handle multiple sheets
+    # #region agent log
+    import json; open(r'c:\Users\dmitr\Documents\Projects\.cursor\debug.log', 'a').write(json.dumps({'sessionId':'debug-session','runId':'run1','hypothesisId':'E','location':'optimizer_shared.py:886','message':'Before saving to Excel','data':{'df_last_row_Gain':float(df['Gain'].iloc[-1]) if 'Gain' in df.columns and len(df)>0 and pd.notna(df['Gain'].iloc[-1]) else None,'sample_number':str(sample_number)},'timestamp':int(__import__('time').time()*1000)})+'\n')
+    # #endregion
     if os.path.exists(database_path):
         # Load existing workbook to preserve other sheets
         with pd.ExcelWriter(database_path, engine='openpyxl', mode='a', if_sheet_exists='replace') as writer:

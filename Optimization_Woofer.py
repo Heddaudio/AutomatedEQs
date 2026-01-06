@@ -43,6 +43,9 @@ def optimize_woofer_measurements(
     Returns:
         dict: Results containing optimized gain adjustments
     """
+    # #region agent log
+    import json; open(r'c:\Users\dmitr\Documents\Projects\.cursor\debug.log', 'a').write(json.dumps({'sessionId':'debug-session','runId':'run1','hypothesisId':'START','location':'Optimization_Woofer.py:46','message':'optimize_woofer_measurements entry','data':{'database_path':str(database_path) if database_path else None,'driver_type':str(driver_type) if driver_type else None},'timestamp':int(__import__('time').time()*1000)})+'\n')
+    # #endregion
     print("=" * 80)
     print("Woofer Driver Optimization")
     print("=" * 80)
@@ -226,6 +229,9 @@ def optimize_woofer_measurements(
             lowerFreq, upperFreq,
             smooth_target
         )
+        # #region agent log
+        import json; open(r'c:\Users\dmitr\Documents\Projects\.cursor\debug.log', 'a').write(json.dumps({'sessionId':'debug-session','runId':'run1','hypothesisId':'A','location':'Optimization_Woofer.py:229','message':'After optimizeGain_short return','data':{'optimizedGain':float(optimizedGain),'amplitude_interp_mean':float(np.nanmean(amplitude_interp)),'target_mean':float(np.nanmean(smooth_target))},'timestamp':int(__import__('time').time()*1000)})+'\n')
+        # #endregion
         print(f"  ➤ Optimized Gain: {optimizedGain:.2f} dB")
         print(f"  ➤ Frequency Range: {lowerFreq} - {upperFreq} Hz")
         
@@ -253,10 +259,24 @@ def optimize_woofer_measurements(
         # Save to database if database_path is provided
         if database_path is not None and sample_number is not None and driver_type is not None:
             try:
+                # Convert numeric SN to unique format if not already in unique format
+                if isinstance(sample_number, (int, float)) or (isinstance(sample_number, str) and sample_number.isdigit()):
+                    # Numeric SN - convert to unique format
+                    unique_sn = opt_shared.build_unique_sn(driver_type, str(int(float(sample_number))))
+                elif isinstance(sample_number, str) and "_" in sample_number:
+                    # Already in unique format
+                    unique_sn = sample_number
+                else:
+                    # Fallback: try to convert
+                    unique_sn = opt_shared.build_unique_sn(driver_type, str(sample_number))
+                
+                # #region agent log
+                import json; open(r'c:\Users\dmitr\Documents\Projects\.cursor\debug.log', 'a').write(json.dumps({'sessionId':'debug-session','runId':'run1','hypothesisId':'C','location':'Optimization_Woofer.py:267','message':'Before save_filter_settings_to_database call','data':{'optimizedGain':float(optimizedGain),'unique_sn':str(unique_sn),'driver_type':str(driver_type)},'timestamp':int(__import__('time').time()*1000)})+'\n')
+                # #endregion
                 opt_shared.save_filter_settings_to_database(
                     database_path=database_path,
                     driver_type=driver_type,
-                    sample_number=sample_number,
+                    sample_number=unique_sn,
                     gain=optimizedGain,
                     notes=f"Optimized from {filename}"
                 )
@@ -347,10 +367,23 @@ def save_results(all_results, output_dir, config):
     print(f"✅ Saved gain values to {gains_file}")
 
 
+# ========== PATH CONFIGURATION ==========
+# Configuration: Set to True when working on travel laptop
+USE_TRAVEL_LAPTOP_PATHS = True  # Change to True for travel laptop
+
+# Default paths (network)
+DEFAULT_WOOFER_DIR = r"\\ds415play\HEDD\Entwicklung\HEDD Measurements\Klippel Extract Folder\Z-VOX Woofer Klippel Data\ZVox Klippel TxtDateien"
+
+# Travel laptop paths
+TRAVEL_WOOFER_DIR = r"C:\Users\dmitr\Documents\Projects\ZVox Klippel TxtDateien"
+
+# Select paths based on configuration
+WOOFER_DIRECTORY = TRAVEL_WOOFER_DIR if USE_TRAVEL_LAPTOP_PATHS else DEFAULT_WOOFER_DIR
+
 # ========== MAIN EXECUTION ==========
 if __name__ == "__main__":
     # Configuration
-    woofer_directory = r"\\ds415play\HEDD\Entwicklung\HEDD Measurements\Klippel Extract Folder\Z-VOX Woofer Klippel Data\ZVox Klippel TxtDateien"
+    woofer_directory = WOOFER_DIRECTORY
     
     # Optional: specify target function (None = flat 70 dB SPL)
     target_amplitude = None
@@ -361,12 +394,20 @@ if __name__ == "__main__":
     # Optional: output directory for results
     output_directory = None  # Set to path if you want to save results
     
+    # Database path (for saving results)
+    # #region agent log
+    import json, os, glob; db_dir = r"F:\CursorData\Data" if True else r"\\ds415play\HEDD\Entwicklung\HEDD Analysis Simulation\GitHub\Data"; db_pattern = os.path.join(db_dir, "supplier_samples_database_*.xlsx"); db_files = glob.glob(db_pattern); db_path = max(db_files, key=os.path.getmtime) if db_files else None; open(r'c:\Users\dmitr\Documents\Projects\.cursor\debug.log', 'a').write(json.dumps({'sessionId':'debug-session','runId':'run1','hypothesisId':'START','location':'Optimization_Woofer.py:394','message':'Script start','data':{'database_path':str(db_path) if db_path else None},'timestamp':int(__import__('time').time()*1000)})+'\n')
+    # #endregion
+    database_path = db_path  # Use latest database file
+    
     # Run optimization
     results = optimize_woofer_measurements(
         measurement_directory=woofer_directory,
         target_amplitude_db=target_amplitude,
         num_measurements=num_measurements,
-        output_dir=output_directory
+        output_dir=output_directory,
+        database_path=database_path,
+        driver_type='002'  # Default to driver 002 for woofer
     )
     
     # Keep plots open

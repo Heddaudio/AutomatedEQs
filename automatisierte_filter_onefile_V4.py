@@ -552,6 +552,19 @@ def deconvolve_time_domain(x, y, h_length=None):
 # Note: Plotting code has been commented out to prevent plots from appearing when imported
 # Data processing still runs to support setup_shared_variables() function
 
+# ========== PATH CONFIGURATION ==========
+# Configuration: Set to True when working on travel laptop
+USE_TRAVEL_LAPTOP_PATHS = True  # Change to True for travel laptop
+
+# Default paths (network/server)
+DEFAULT_BASE_PATH = r"\\ds415play\HEDD\Entwicklung\HEDD Measurements\Loudspeaker Measurements\Klippel\Data\ImpulseResponses"
+
+# Travel laptop paths
+TRAVEL_BASE_PATH = r"C:\Users\dmitr\Documents\Projects\ImpulseResponses"
+
+# Select paths based on configuration
+BASE_PATH = TRAVEL_BASE_PATH if USE_TRAVEL_LAPTOP_PATHS else DEFAULT_BASE_PATH
+
 fs_new = 192000  # Target sample rate
 
 
@@ -559,22 +572,21 @@ fs_new = 192000  # Target sample rate
 fs = 48000
 p0 = 2e-5
 
-
-base_path = r"\\ds415play\HEDD\Entwicklung\HEDD Measurements\Loudspeaker Measurements\Klippel\Data\ImpulseResponses"
+base_path = BASE_PATH
 
 # Define file names
 files = {
-    "Messbox": "data_h(t)_Impulse_Response_Sample04Messbox.txt",
-    "Fernfeld": "data_h(t)_Impulse_Response_Sample04Fernfeld.txt",
-    "17Messungen": "data_Impulsantwort_17Messsungen.txt",
-    "long_Impulsantwort":"data_Results_ImpulseResponse.txt",
-    "Fernfeld.wdh":"22_07_Sample04.txt",
-    "Fernfeld.Filtered":"Ergebnisse_24_07.txt",
-    "long_Messbox":"data_Results_ImpulseResponse_Messbox.txt",
-    "long_Fernfeld":"data_Results_ImpulseResponse_Fernfeld.txt",
-    "targetREF" :"target_ImpulseResponse.txt",
-    "targetRAR" :"data_Results_Target_RAR_T05_linearisierte_Messreferenz.txt",
-    "targetRAR02" :"22_07_Target.txt"
+        "Messbox": "data_h(t)_Impulse_Response_Sample04Messbox.txt",
+        "Fernfeld": "data_h(t)_Impulse_Response_Sample04Fernfeld.txt",
+        "17Messungen": "data_Impulsantwort_17Messsungen.txt",
+        "long_Impulsantwort":"data_Results_ImpulseResponse.txt",
+        "Fernfeld.wdh":"22_07_Sample04.txt",
+        "Fernfeld.Filtered":"Ergebnisse_24_07.txt",
+        "long_Messbox":"data_Results_ImpulseResponse_Messbox.txt",
+        "long_Fernfeld":"data_Results_ImpulseResponse_Fernfeld.txt",
+        "targetREF" :"target_ImpulseResponse.txt",
+        "targetRAR" :"data_Results_Target_RAR_T05_linearisierte_Messreferenz.txt",
+        "targetRAR02" :"22_07_Target.txt"
 }
 
 # Read files using your function
@@ -583,10 +595,6 @@ time_messbox_long, impulse_messbox_long = read_impulse_response_txt_with_time(f"
 time_fernfeld_long, impulse_fernfeld_long = read_impulse_response_txt_with_time(f"{base_path}\\{files['Fernfeld.wdh']}")
 time_fernfeldFiltered_long, impulse_fernfeldFiltered_long = read_impulse_response_txt_with_time(f"{base_path}\\{files['Fernfeld.Filtered']}")
 time_target, impulse_target = read_impulse_response_txt_with_time(f"{base_path}\\{files['targetRAR02']}")
-
-
-
-
 # Extract numeric time vectors (skip descriptor at index 0)
 time_messbox_long_values = time_messbox_long[0, :].astype(float)
 time_fernfeld_long_values = time_fernfeld_long[0,1:].astype(float)

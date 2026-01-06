@@ -279,10 +279,21 @@ def optimize_mid_measurements(
         # Note: Driver 001 (mid-range) saves only final gain (like woofers), not filters
         if database_path is not None and sample_number is not None:
             try:
+                # Convert numeric SN to unique format if not already in unique format
+                if isinstance(sample_number, (int, float)) or (isinstance(sample_number, str) and sample_number.isdigit()):
+                    # Numeric SN - convert to unique format
+                    unique_sn = opt_shared.build_unique_sn(driver_type, str(int(float(sample_number))))
+                elif isinstance(sample_number, str) and "_" in sample_number:
+                    # Already in unique format
+                    unique_sn = sample_number
+                else:
+                    # Fallback: try to convert
+                    unique_sn = opt_shared.build_unique_sn(driver_type, str(sample_number))
+                
                 opt_shared.save_filter_settings_to_database(
                     database_path=database_path,
                     driver_type=driver_type,
-                    sample_number=sample_number,
+                    sample_number=unique_sn,
                     gain=finalGain,  # Only final gain (like woofers)
                     filters=None,  # No filters saved for mid-range
                     notes=f"Optimized from {filename} (mid-range, filters used but not saved)"

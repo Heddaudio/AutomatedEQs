@@ -138,6 +138,7 @@ messreferenz_path = os.path.join(input_dir, messreferenz_file)
 df_messreferenz = read_clio_frequency_response(messreferenz_path)
 
 # Step 2: Read transfer messbogen (SN 505 measurement)
+# Note: SN 505 refers to batch serial 505. Unique SN format: Z-2105-003_PO-Number_505 (for driver 003)
 print(f"\n2. Reading transfer messbogen file (SN 505 measurement)")
 transfer_path = os.path.join(input_dir, transfer_file)
 df_transfer = read_clio_frequency_response(transfer_path)

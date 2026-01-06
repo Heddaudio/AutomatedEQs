@@ -2,7 +2,8 @@
 """
 Calculate transfer function from target impulse response and SN 505 messbox SPL data.
 Target: data_h(t) Impulse Response_TargetMessplatzProduktion.txt
-Messbox: SN 505 from driver 003 (t07 woofer) Excel file
+Messbox: SN 505 (batch serial) from driver 003 (t07 woofer) Excel file
+Unique SN format: Z-2105-003_PO-Number_505
 """
 
 import os
@@ -17,7 +18,30 @@ import matplotlib.pyplot as plt
 import json
 
 # Debug logging setup
-DEBUG_LOG_PATH = r"\\ds415play\HEDD\Entwicklung\HEDD Analysis Simulation\GitHub\AutomatedEQs\.cursor\debug.log"
+#DEBUG_LOG_PATH = r"\\ds415play\HEDD\Entwicklung\HEDD Analysis Simulation\GitHub\AutomatedEQs\.cursor\debug.log"
+DEBUG_LOG_PATH = r"F:\CursorData\debug.log"
+
+# ========== PATH CONFIGURATION ==========
+# Configuration: Set to True when working on travel laptop
+USE_TRAVEL_LAPTOP_PATHS = True  # Change to True for travel laptop
+
+# Default paths (network/server)
+DEFAULT_BASE_PATH = r"\\ds415play\HEDD\Entwicklung\HEDD Measurements\Loudspeaker Measurements\Klippel\Data\ImpulseResponses"
+DEFAULT_CLIO_DIR = r"\\ds415play\HEDD\Entwicklung\HEDD Measurements\Loudspeaker Measurements\Klippel\TestMessplatzCarlos\Clio Messungen\16_12_25"
+DEFAULT_DATA_DIR = r"\\ds415play\HEDD\Entwicklung\HEDD Analysis Simulation\GitHub\Data"
+DEFAULT_SUPPLIER_DIR = r"\\ds415play\HEDD\Entwicklung\HEDD QM\QM nach Supplier\Zvox\MP 202308"
+
+# Travel laptop paths
+TRAVEL_BASE_PATH = r"C:\Users\dmitr\Documents\Projects\ImpulseResponses"
+TRAVEL_CLIO_DIR = r"C:\Users\dmitr\Documents\Projects\16_12_25"
+TRAVEL_DATA_DIR = r"F:\CursorData\Data"
+TRAVEL_SUPPLIER_DIR = r"F:\CursorData\MP 202308"
+
+# Select paths based on configuration
+BASE_PATH = TRAVEL_BASE_PATH if USE_TRAVEL_LAPTOP_PATHS else DEFAULT_BASE_PATH
+CLIO_DIR = TRAVEL_CLIO_DIR if USE_TRAVEL_LAPTOP_PATHS else DEFAULT_CLIO_DIR
+DATA_DIR = TRAVEL_DATA_DIR if USE_TRAVEL_LAPTOP_PATHS else DEFAULT_DATA_DIR
+SUPPLIER_DIR = TRAVEL_SUPPLIER_DIR if USE_TRAVEL_LAPTOP_PATHS else DEFAULT_SUPPLIER_DIR
 
 def debug_log(location, message, data, hypothesis_id=None, run_id="run1"):
     """Write debug log entry"""
@@ -349,6 +373,12 @@ def calculate_transfer_function_for_driver(driver_type, config):
         messbox_ir_path = os.path.join(config['base_path'], config['tweeter_messbox_ir_file'])
         messplatz_ir_path = os.path.join(config['clio_dir'], config['tweeter_messplatz_ir_file'])
         
+        # Debug: Print paths to verify they're correct
+        print(f"   DEBUG: base_path = {config['base_path']}")
+        print(f"   DEBUG: clio_dir = {config['clio_dir']}")
+        print(f"   DEBUG: messbox_ir_path = {messbox_ir_path}")
+        print(f"   DEBUG: messplatz_ir_path = {messplatz_ir_path}")
+        
         # Read messbox impulse response (tab-separated format)
         print(f"   Reading messbox impulse response: {config['tweeter_messbox_ir_file']}")
         time_messbox, impulse_messbox_df = auto_filter.read_impulse_response_txt_with_time(messbox_ir_path)
@@ -604,13 +634,13 @@ RUN_GAIN_OPTIMIZATION = False  # Set to False to skip gain optimization (Phase 1
 GAIN_OPTIMIZATION_LOWER_FREQ = 100  # Lower frequency bound for gain optimization (Hz)
 GAIN_OPTIMIZATION_UPPER_FREQ = 200  # Upper frequency bound for gain optimization (Hz)
 
-# Paths for impulse response method
-base_path = r"\\ds415play\HEDD\Entwicklung\HEDD Measurements\Loudspeaker Measurements\Klippel\Data\ImpulseResponses"
+# Paths for impulse response method (using configured paths)
+base_path = BASE_PATH
 target_file = "data_h(t) Impulse Response_TargetMessplatzProduktion.txt"
 target_path = os.path.join(base_path, target_file)
 
-# Paths for Clio measurements method
-clio_dir = r"\\ds415play\HEDD\Entwicklung\HEDD Measurements\Loudspeaker Measurements\Klippel\TestMessplatzCarlos\Clio Messungen\16_12_25"
+# Paths for Clio measurements method (using configured paths)
+clio_dir = CLIO_DIR
 
 # Driver-specific file paths
 # Woofer files
@@ -628,8 +658,14 @@ messreferenz_file = woofer_target_file
 transfer_messbogen_file = woofer_transfer_messbogen_file
 
 # Supplier Excel path for driver 003 (t07 woofer) - used for impulse response method
-supplier_path = r"\\ds415play\HEDD\Entwicklung\HEDD QM\QM nach Supplier\Zvox\MP 202308\Z-2105-003 MP measurement template -120~513# 20231031.xlsx"
-sn_505 = 505
+supplier_path = os.path.join(SUPPLIER_DIR, r"Z-2105-003 MP measurement template -120~513# 20231031.xlsx")
+# Batch serial number 505 (used for reading from supplier Excel which contains numeric SNs)
+batch_serial_505 = 505
+# Unique SN format: Z-2105-003_PO-Number_505 (for database/reference use)
+driver_type_003 = "003"
+unique_sn_505 = opt_shared.build_unique_sn(driver_type_003, batch_serial_505)
+# Keep numeric SN for Excel reading compatibility
+sn_505 = batch_serial_505
 
 print("=" * 80)
 print(f"Calculating Transfer Functions for {SPEAKER_CONFIG} Speaker Configuration")
@@ -637,6 +673,13 @@ if INPUT_SOURCE == 'clio_measurements':
     print("Using Clio Measurements")
 else:
     print("Using Impulse Response Method")
+print("=" * 80)
+print(f"DEBUG: USE_TRAVEL_LAPTOP_PATHS = {USE_TRAVEL_LAPTOP_PATHS}")
+print(f"DEBUG: BASE_PATH = {BASE_PATH}")
+print(f"DEBUG: CLIO_DIR = {CLIO_DIR}")
+print(f"DEBUG: DATA_DIR = {DATA_DIR}")
+print(f"DEBUG: base_path = {base_path}")
+print(f"DEBUG: clio_dir = {clio_dir}")
 print("=" * 80)
 
 # Determine driver list based on configuration
@@ -1091,7 +1134,7 @@ print(f"   Transfer function range: {transfer_function_final.min():.4f} - {trans
 
 # ========== STEP 7: Save transfer functions for all drivers ==========
 print(f"\n7. Saving transfer functions for all drivers")
-output_dir = r"\\ds415play\HEDD\Entwicklung\HEDD Analysis Simulation\GitHub\Data"
+output_dir = DATA_DIR
 os.makedirs(output_dir, exist_ok=True)
 
 # Save transfer function for each driver
